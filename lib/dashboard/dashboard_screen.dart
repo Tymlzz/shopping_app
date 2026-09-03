@@ -17,11 +17,13 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   int _selectedIndex = 0;
 
-  // 🌙 DARK MODE STATE
   bool isDarkMode = false;
 
-  // 🛒 CART
+  //  CART
   final Map<String, int> quantities = {};
+
+  //  ORDER HISTORY
+  final List<Map<String, dynamic>> orderHistory = [];
 
   // 🍰 PRODUCTS
   final List<Map<String, dynamic>> products = [
@@ -36,7 +38,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     {"name": "Waffle", "image": "assets/images/products/waffle.jpg", "price": 160},
   ];
 
-  // UPDATE CART
+  //  CART UPDATE
   void updateCart(String name, int value) {
     setState(() {
       if (value <= 0) {
@@ -47,31 +49,56 @@ class _DashboardScreenState extends State<DashboardScreen> {
     });
   }
 
-  // REMOVE ITEM
+  //  REMOVE ITEM
   void removeItem(String name) {
     setState(() {
       quantities.remove(name);
     });
   }
 
-  // NAVIGATION
-  void _onItemTapped(int index) {
-    HapticFeedback.selectionClick();
-    setState(() {
-      _selectedIndex = index;
-    });
-  }
-
-  // 🌙 TOGGLE THEME
+  // THEME
   void toggleTheme(bool value) {
     setState(() {
       isDarkMode = value;
     });
   }
 
+  //  PLACE ORDER (SAVE HISTORY)
+  void placeOrder() {
+    final cartItems = products
+        .where((p) => (quantities[p["name"]] ?? 0) > 0)
+        .toList();
+
+    if (cartItems.isEmpty) return;
+
+    final order = {
+      "date": DateTime.now().toString(),
+      "items": cartItems.map((item) {
+        return {
+          "name": item["name"],
+          "qty": quantities[item["name"]],
+          "price": item["price"],
+          "image": item["image"],
+        };
+      }).toList(),
+    };
+
+    setState(() {
+      orderHistory.add(order);
+      quantities.clear();
+    });
+  }
+
+  void _onTap(int index) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final themeData = isDarkMode ? ThemeData.dark() : ThemeData.light();
+    final theme = isDarkMode ? ThemeData.dark() : ThemeData.light();
 
     final screens = [
       HomeScreen(
@@ -83,15 +110,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
         products: products,
         quantities: quantities,
         onRemove: removeItem,
+        onPlaceOrder: placeOrder,
       ),
       ProfileScreen(
         isDarkMode: isDarkMode,
         onToggleTheme: toggleTheme,
+        orders: orderHistory,
       ),
     ];
 
     return Theme(
-      data: themeData,
+      data: theme,
       child: Scaffold(
         appBar: AppBar(
           title: Text("Welcome ${widget.username}"),
@@ -99,28 +128,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
           foregroundColor: Colors.white,
           centerTitle: true,
         ),
-
         body: screens[_selectedIndex],
-
         bottomNavigationBar: BottomNavigationBar(
           currentIndex: _selectedIndex,
           selectedItemColor: Colors.red,
           unselectedItemColor: Colors.grey,
-          showUnselectedLabels: true,
-          onTap: _onItemTapped,
+          onTap: _onTap,
           items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home),
-              label: "Home",
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.shopping_cart),
-              label: "Orders",
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.person),
-              label: "Profile",
-            ),
+            BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
+            BottomNavigationBarItem(icon: Icon(Icons.shopping_cart), label: "Orders"),
+            BottomNavigationBarItem(icon: Icon(Icons.person), label: "Profile"),
           ],
         ),
       ),

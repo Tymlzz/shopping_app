@@ -6,16 +6,20 @@ class OrdersScreen extends StatelessWidget {
   final List<Map<String, dynamic>> products;
   final Map<String, int> quantities;
   final Function(String name) onRemove;
+  final VoidCallback onPlaceOrder;
 
   const OrdersScreen({
     super.key,
     required this.products,
     required this.quantities,
     required this.onRemove,
+    required this.onPlaceOrder,
   });
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     final cartItems =
     products.where((p) => (quantities[p["name"]] ?? 0) > 0).toList();
 
@@ -28,7 +32,7 @@ class OrdersScreen extends StatelessWidget {
       return sum + (price * qty);
     });
 
-    // 🛒 EMPTY CART UI
+    // EMPTY CART
     if (cartItems.isEmpty) {
       return SizedBox.expand(
         child: Column(
@@ -41,18 +45,18 @@ class OrdersScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             const Text(
-              "Your cart is empty 🛒",
+              "Your cart is empty",
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               "Add items to get started",
               style: TextStyle(
                 fontSize: 14,
-                color: Colors.grey,
+                color: theme.textTheme.bodySmall?.color,
               ),
             ),
           ],
@@ -84,16 +88,14 @@ class OrdersScreen extends StatelessWidget {
             itemCount: cartItems.length,
             itemBuilder: (context, index) {
               final item = cartItems[index];
-              final name = item["name"];
-              final qty = quantities[name] ?? 0;
-              final price = (item["price"] as num).toDouble();
-              final itemTotal = qty * price;
+              final String name = item["name"] as String;
+              final int qty = quantities[name] ?? 0;
+              final double price = (item["price"] as num).toDouble();
+              final double itemTotal = qty * price;
 
               return Card(
-                margin: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
+                margin:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 child: ListTile(
                   contentPadding: const EdgeInsets.all(10),
 
@@ -105,20 +107,23 @@ class OrdersScreen extends StatelessWidget {
                       width: 55,
                       height: 55,
                       fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) =>
+                      errorBuilder: (_, __, ___) =>
                       const Icon(Icons.image_not_supported),
                     ),
                   ),
 
-                  // NAME + PRICE
+                  // NAME
                   title: Text(
                     name,
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
 
+                  // PRICE INFO
                   subtitle: Text(
-                    "${qty}x @₹$price   ₹$itemTotal",
-                    style: const TextStyle(color: Colors.grey),
+                    "${qty}x @ ₹$price   ₹$itemTotal",
+                    style: TextStyle(
+                      color: theme.textTheme.bodySmall?.color,
+                    ),
                   ),
 
                   // REMOVE BUTTON
@@ -143,13 +148,13 @@ class OrdersScreen extends StatelessWidget {
           ),
         ),
 
-        // CARBON NEUTRAL
+        // INFO BOX
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(12),
           margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
           decoration: BoxDecoration(
-            color: Colors.grey.shade100,
+            color: theme.colorScheme.surfaceVariant,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Row(
@@ -161,11 +166,11 @@ class OrdersScreen extends StatelessWidget {
                 height: 22,
               ),
               const SizedBox(width: 10),
-              const Text(
+              Text(
                 "This is a carbon-neutral delivery",
                 style: TextStyle(
                   fontSize: 13,
-                  color: Colors.black87,
+                  color: theme.textTheme.bodyMedium?.color,
                 ),
               ),
             ],
@@ -178,10 +183,7 @@ class OrdersScreen extends StatelessWidget {
           decoration: const BoxDecoration(
             color: Colors.white,
             boxShadow: [
-              BoxShadow(
-                color: Colors.black12,
-                blurRadius: 8,
-              ),
+              BoxShadow(color: Colors.black12, blurRadius: 8),
             ],
           ),
           child: Column(
@@ -210,13 +212,14 @@ class OrdersScreen extends StatelessWidget {
 
               const SizedBox(height: 12),
 
-              // BUTTON
+              // CONFIRM ORDER BUTTON
               SizedBox(
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.red,
+                    foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -224,9 +227,50 @@ class OrdersScreen extends StatelessWidget {
                   onPressed: () {
                     HapticFeedback.lightImpact();
 
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text("Order Placed Successfully 🎉"),
+                    // CONFIRM DIALOG
+                    showDialog(
+                      context: context,
+                      builder: (_) => AlertDialog(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        title: const Text(
+                          "Confirm Order",
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        content: const Text(
+                          "Are you sure you want to place this order?",
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text(
+                              "Cancel",
+                              style: TextStyle(color: Colors.grey),
+                            ),
+                          ),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.red,
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            onPressed: () {
+                              Navigator.pop(context);
+                              onPlaceOrder();
+
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                      "Order Placed Successfully"),
+                                ),
+                              );
+                            },
+                            child: const Text("Confirm"),
+                          ),
+                        ],
                       ),
                     );
                   },
@@ -235,7 +279,6 @@ class OrdersScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
                     ),
                   ),
                 ),

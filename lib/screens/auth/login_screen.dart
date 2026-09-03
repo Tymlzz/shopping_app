@@ -23,7 +23,7 @@ class _LoginScreenState extends State<LoginScreen> {
       String email = emailController.text.trim();
       String password = passController.text.trim();
 
-      if (email == 'admin@gmail.com' && password == 'admin') {
+      if (email == 'guest@gmail.com' && password == 'guest') {
 
         Navigator.pushReplacement(
           context,
@@ -60,7 +60,7 @@ class _LoginScreenState extends State<LoginScreen> {
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
 
-        child: Form(   // ✅ IMPORTANT
+        child: Form(   //  IMPORTANT
           key: _formKey,
 
           child: Column(

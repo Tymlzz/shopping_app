@@ -45,7 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // 🔍 SEARCH BAR
+        // SEARCH BAR
         Padding(
           padding: const EdgeInsets.all(10),
           child: TextField(
@@ -61,7 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
 
-        // 🧁 GRID
+        //  GRID
         Expanded(
           child: GridView.builder(
             padding: const EdgeInsets.all(10),
@@ -85,7 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 📷 IMAGE
+                    //  IMAGE
                     Expanded(
                       child: ClipRRect(
                         borderRadius: const BorderRadius.vertical(
@@ -123,7 +123,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                           const SizedBox(height: 8),
 
-                          // 🛒 CART BUTTON
+                          // CART BUTTON
                           SizedBox(
                             width: double.infinity,
                             height: 36,
@@ -136,7 +136,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                               ),
                               onPressed: () {
-                                // 📳 vibration
+                                //  vibration
                                 HapticFeedback.lightImpact();
 
                                 widget.onCartUpdate(name, 1);
@@ -166,7 +166,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 mainAxisAlignment:
                                 MainAxisAlignment.center,
                                 children: [
-                                  // ➖
+                                  // -
                                   IconButton(
                                     icon: const Icon(Icons.remove,
                                         color: Colors.white),
@@ -186,7 +186,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                                   ),
 
-                                  // ➕
+                                  // +
                                   IconButton(
                                     icon: const Icon(Icons.add,
                                         color: Colors.white),
